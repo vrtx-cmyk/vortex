@@ -1,0 +1,510 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>V0RTEX</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: a vortex. A particle whirlpool behind a giant wordmark whose "0" is a spinning spiral, then the 15 client sites hang on a draggable 3D ring you spin through. Boldness lives in the vortex and the ring; everything else stays quiet. */
+:root {
+  --bg: #ECE9E0;
+  --surface: #F6F4EE;
+  --fg: #0C0D15;
+  --muted: #595C6C;
+  --line: #CFCABD;
+  --accent: #2A36D6;
+  --accent-ink: #FFFFFF;
+  --display: 'Unbounded', 'Arial Black', system-ui, sans-serif;
+  --body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A0B12; --surface: #11131D; --fg: #E8E6DE; --muted: #8C8FA1; --line: #242739;
+    --accent: #5C6CFF; --accent-ink: #0A0B12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A0B12; --surface: #11131D; --fg: #E8E6DE; --muted: #8C8FA1; --line: #242739;
+  --accent: #5C6CFF; --accent-ink: #0A0B12; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.55 var(--body); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap {
+  max-width: 1180px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.mono { font: 500 .72rem/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; padding-block: 20px 56px; }
+#vortex { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.hero .wrap { position: relative; z-index: 1; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.top b { font: 500 .8rem var(--mono); letter-spacing: .14em; }
+.top nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.top nav a { font: 500 .72rem var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
+.top nav a:hover { color: var(--fg); }
+.mark {
+  font: 800 clamp(3.2rem, 15.5vw, 12.5rem)/.95 var(--display); letter-spacing: -.045em;
+  margin: clamp(56px, 11vw, 130px) 0 28px; white-space: nowrap;
+}
+.mark svg { display: inline-block; width: .74em; height: .74em; vertical-align: baseline; margin: 0 .03em; color: var(--accent); overflow: visible; }
+.spiral { transform-origin: 50% 50%; animation: spin 14s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hero-foot { display: flex; flex-wrap: wrap; gap: 24px 56px; align-items: flex-end; justify-content: space-between; }
+.lead { max-width: 46ch; margin: 0; font-size: clamp(1.05rem, 2.2vw, 1.3rem); line-height: 1.5; }
+.lead strong { font-weight: 600; }
+.facts { display: flex; gap: 32px; flex-wrap: wrap; }
+.facts div { display: flex; flex-direction: column; gap: 4px; }
+.facts b { font: 700 1.6rem/1 var(--display); letter-spacing: -.03em; }
+.pill { display: inline-flex; align-items: center; gap: 8px; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+/* ring */
+section { padding-block: clamp(56px, 9vw, 104px); }
+h2 { font: 700 clamp(1.7rem, 5vw, 3.2rem)/1.08 var(--display); letter-spacing: -.035em; margin: 0; text-wrap: balance; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 32px; flex-wrap: wrap; }
+.ringwrap {
+  --cw: 220px; --ch: 290px;
+  margin-top: 36px; overflow: clip; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.ringwrap.dragging { cursor: grabbing; }
+.stage { perspective: 1250px; height: calc(var(--ch) + 40px); position: relative; }
+.ring { position: absolute; left: 50%; top: 20px; width: 0; height: var(--ch); transform-style: preserve-3d; }
+.card {
+  position: absolute; left: calc(var(--cw) / -2); top: 0; width: var(--cw); height: var(--ch);
+  padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg);
+  font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: space-between;
+  overflow: hidden; cursor: inherit; backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform, opacity;
+}
+.card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-radial-gradient(circle at var(--cx) var(--cy), transparent 0 13px, var(--line) 13px 14px);
+}
+.card > * { position: relative; }
+.card.is-front { border-color: var(--accent); }
+.card.is-front::before {
+  background: repeating-radial-gradient(circle at var(--cx) var(--cy), transparent 0 13px, color-mix(in srgb, var(--accent) 60%, transparent) 13px 14px);
+}
+.card .k { font: 500 .66rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.card .n { font: 700 calc(var(--cw) * .076)/1.15 var(--display); letter-spacing: -.02em; }
+.readout { margin-top: 28px; display: grid; gap: 14px; max-width: 62ch; }
+.readout .row { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+.readout .count { color: var(--fg); }
+.readout h3 { font: 700 clamp(1.6rem, 4.4vw, 2.8rem)/1.1 var(--display); letter-spacing: -.035em; margin: 0; }
+.readout p { margin: 0; color: var(--muted); font-size: 1.05rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; width: fit-content; padding: 12px 18px; border-radius: 4px;
+  background: var(--accent); color: var(--accent-ink); font: 600 .9rem var(--body); text-decoration: none;
+}
+.btn:hover { filter: brightness(1.08); }
+
+/* craft */
+.craft { margin: 36px 0 0; padding: 0; list-style: none; }
+.craft li {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px 40px;
+  padding-block: 26px; border-top: 1px solid var(--line); align-items: baseline;
+}
+.craft li:last-child { border-bottom: 1px solid var(--line); }
+.craft h3 { font: 700 clamp(1.15rem, 2.6vw, 1.6rem)/1.15 var(--display); letter-spacing: -.03em; margin: 0; transition: color .2s, transform .2s; }
+.craft li:hover h3 { color: var(--accent); transform: translateX(6px); }
+.craft p { margin: 0; color: var(--muted); }
+@media (max-width: 640px) { .craft li { grid-template-columns: minmax(0, 1fr); } }
+
+/* contact */
+.contacts { margin-top: 36px; display: grid; }
+.contacts .c {
+  display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 8px 20px; align-items: center;
+  padding-block: 18px; border-top: 1px solid var(--line);
+}
+.contacts .c:last-child { border-bottom: 1px solid var(--line); }
+.contacts .v { font: 500 clamp(1rem, 2.6vw, 1.35rem) var(--body); overflow-wrap: anywhere; user-select: all; }
+.contacts .go { display: flex; gap: 8px; }
+.small {
+  font: 500 .74rem var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 8px 12px; border: 1px solid var(--line);
+  border-radius: 4px; background: transparent; color: var(--fg); text-decoration: none; cursor: pointer;
+}
+.small:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 640px) {
+  .contacts .c { grid-template-columns: minmax(0, 1fr); }
+}
+footer { padding-block: 28px 40px; border-top: 1px solid var(--line); }
+footer p { margin: 0; }
+
+/* intro */
+.intro {
+  position: fixed; inset: 0; z-index: 100; background: var(--bg); color: var(--fg); display: grid; place-items: center; cursor: pointer; --r: 0px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 1px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 1px));
+  animation: introOut .01s linear 4.5s forwards;
+}
+@keyframes introOut { to { visibility: hidden; opacity: 0; pointer-events: none; } }
+.isvg { width: clamp(120px, 30vmin, 280px); height: auto; color: var(--accent); overflow: visible; will-change: transform; }
+.itop {
+  position: absolute; display: flex; justify-content: space-between; align-items: center;
+  top: max(18px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+}
+.icount {
+  position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  font: 800 clamp(3rem, 12vw, 8rem)/1 var(--display); letter-spacing: -.05em; font-variant-numeric: tabular-nums;
+}
+.iring {
+  position: fixed; left: 50%; top: 50%; width: 0; height: 0; box-sizing: border-box; border: 1.5px solid var(--accent); border-radius: 50%;
+  transform: translate(-50%, -50%); z-index: 101; pointer-events: none; opacity: 0; animation: introOut .01s linear 4.5s forwards;
+}
+@media (prefers-reduced-motion: reduce) { .intro, .iring { display: none; } .spiral { animation: none; } .craft h3 { transition: none; } }
+</style>
+
+<div class="intro" id="intro" role="presentation">
+  <div class="itop"><span class="mono">V0RTEX</span><button class="small" type="button" id="introSkip">Skip</button></div>
+  <svg class="isvg" viewBox="0 0 24 24" aria-hidden="true"><path id="introSpiral" d="" fill="none" stroke="currentColor" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="icount" id="icount" aria-hidden="true">000</div>
+</div>
+<div class="iring" id="iring"></div>
+
+<header class="hero" id="top">
+  <canvas id="vortex" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="top">
+      <b>V0RTEX</b>
+      <nav aria-label="Sections">
+        <a href="#work">Work</a><a href="#craft">What I build</a><a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <h1 class="mark" aria-label="V0RTEX">V<svg viewBox="0 0 24 24" aria-hidden="true"><path class="spiral" id="spiralPath" d="" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>RTEX</h1>
+    <div class="hero-foot">
+      <p class="lead"><strong>Ziad Ennachat.</strong> Self-taught frontend developer and prompt engineer in Morocco. I build sites for artists, dealerships, restaurants and brands, and tools that put AI to real use.</p>
+      <div class="facts">
+        <div><b>100+</b><span class="mono">sites built</span></div>
+        <div><b>15</b><span class="mono">live below</span></div>
+        <div><span class="mono pill">Open to collabs and freelance</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="work">
+    <div class="wrap">
+      <div class="head">
+        <h2>Fifteen sites,<br>in orbit.</h2>
+        <span class="mono">Drag to spin. Arrow keys work too.</span>
+      </div>
+    </div>
+    <div class="ringwrap" id="ringwrap" tabindex="0" role="group" aria-label="Project ring. Use left and right arrow keys to browse.">
+      <div class="stage"><div class="ring" id="ring"></div></div>
+    </div>
+    <div class="wrap">
+      <div class="readout" id="readout" aria-live="polite">
+        <div class="row"><span class="mono" id="rk"></span><span class="mono count" id="rc"></span></div>
+        <h3 id="rn"></h3>
+        <p id="rd"></p>
+        <a class="btn" id="ru" href="#" target="_blank" rel="noopener">Visit site <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="craft">
+    <div class="wrap">
+      <h2>What I build</h2>
+      <ul class="craft">
+        <li><h3>Frontend and UI/UX</h3><p>Sharp interfaces for sites, products and tools. Bento-grid systems, tight type, pages that load fast on a phone.</p></li>
+        <li><h3>Sites for businesses</h3><p>Rappers, car rental and export brands, a medina garden restaurant, a caftan house. Each one gets a site that shows what they do and makes the next step obvious.</p></li>
+        <li><h3>Platforms</h3><p>Ecom OS runs orders, shipping, inventory, finance and WhatsApp automation for COD e-commerce teams. Urbex B tracks construction sites in real time.</p></li>
+        <li><h3>Prompt engineering</h3><p>Prompts and workflows that make language models give reliable, useful answers inside real products.</p></li>
+        <li><h3>NFC and digital identity</h3><p>Onyx NFC is my own product: a premium business card that shares a full digital identity with one tap.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Let's build<br>the next one.</h2>
+      <div class="contacts">
+        <div class="c"><span class="mono">Email</span><span class="v">ziadennachat5@gmail.com</span><span class="go"><button class="small" type="button" data-copy="ziadennachat5@gmail.com">Copy</button></span></div>
+        <div class="c"><span class="mono">Instagram</span><span class="v">@V0rtxx_</span><span class="go"><a class="small" href="https://instagram.com/V0rtxx_" target="_blank" rel="noopener">Open</a></span></div>
+        <div class="c"><span class="mono">WhatsApp</span><span class="v">+212 720 146 175</span><span class="go"><button class="small" type="button" data-copy="+212720146175">Copy</button><a class="small" href="https://wa.me/212720146175" target="_blank" rel="noopener">Open</a></span></div>
+        <div class="c"><span class="mono">Onyx / business</span><span class="v">onyxnfc.ma@gmail.com</span><span class="go"><button class="small" type="button" data-copy="onyxnfc.ma@gmail.com">Copy</button></span></div>
+      </div>
+      <p class="mono" id="copied" role="status" style="margin-top:14px;min-height:1em"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><p class="mono">Designed and built by Ziad Ennachat, V0RTEX. © 2026</p></div>
+</footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* spiral glyph that stands in for the 0 */
+  (function () {
+    var d = '', turns = 2.3, max = turns * 2 * Math.PI;
+    for (var t = 0.2; t <= max; t += 0.12) {
+      var r = 1.2 + (t / max) * 10;
+      var x = 12 + Math.cos(t) * r, y = 12 + Math.sin(t) * r;
+      d += (d ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    document.getElementById('spiralPath').setAttribute('d', d);
+  })();
+
+  /* vortex */
+  (function () {
+    var hero = document.getElementById('top'), cv = document.getElementById('vortex'), ctx = cv.getContext('2d');
+    var W = 0, H = 0, cx = null, cy = 0, tx = 0, ty = 0, ox = 0, oy = 0, maxR = 0, parts = [], dpr = 1, frame = 0, fg = '#888', acc = '#55f', inView = true;
+    function colors() {
+      var cs = getComputedStyle(document.documentElement);
+      fg = cs.getPropertyValue('--fg').trim() || fg;
+      acc = cs.getPropertyValue('--accent').trim() || acc;
+    }
+    function spawn(anywhere) {
+      var r = anywhere ? maxR * Math.sqrt(Math.random()) : maxR * (0.8 + Math.random() * 0.2);
+      return { r: Math.max(r, 14), a: Math.random() * 6.2832, acc: Math.random() < 0.16, x: 0, y: 0 };
+    }
+    function project(p) {
+      p.x = cx + Math.cos(p.a) * p.r;
+      p.y = cy + Math.sin(p.a) * p.r * 0.5;
+    }
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = hero.clientWidth; H = hero.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tx = W > 820 ? W * 0.72 : W * 0.5; ty = W > 820 ? H * 0.5 : H * 0.55;
+      if (cx === null) { cx = tx; cy = ty; }
+      maxR = Math.max(W, H) * 0.62;
+      var n = Math.round(Math.min(900, (W * H) / 1500));
+      parts = [];
+      for (var i = 0; i < n; i++) { var p = spawn(true); project(p); parts.push(p); }
+      colors();
+      if (reduce) render();
+    }
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+      cx += (tx + ox - cx) * 0.05; cy += (ty + oy - cy) * 0.05;
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i], px = p.x, py = p.y, t = p.r / maxR;
+        if (!reduce) {
+          p.a += 0.0028 + 0.022 * Math.pow(1 - t, 2.2);
+          p.r -= 0.12 + 0.5 * (1 - t);
+          if (p.r < 12) { var q = spawn(false); p.r = q.r; p.a = q.a; p.acc = q.acc; project(p); px = p.x; py = p.y; }
+        }
+        project(p);
+        var dx = p.x - px, dy = p.y - py, k = reduce ? 14 : 5;
+        ctx.globalAlpha = p.acc ? 0.9 : 0.16 + 0.5 * (1 - t);
+        ctx.strokeStyle = p.acc ? acc : fg;
+        ctx.lineWidth = p.acc ? 1.6 : 1;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - dx * k, p.y - dy * k); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function loop() {
+      if (inView && !document.hidden) { if (++frame % 90 === 0) colors(); render(); }
+      requestAnimationFrame(loop);
+    }
+    hero.addEventListener('pointermove', function (e) {
+      var b = hero.getBoundingClientRect();
+      ox = (e.clientX - b.left - tx) * 0.12; oy = (e.clientY - b.top - ty) * 0.12;
+    });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }).observe(hero);
+    window.addEventListener('resize', size);
+    size();
+    if (!reduce) requestAnimationFrame(loop);
+  })();
+
+  /* project ring */
+  var P = [
+    { n: 'Ecom OS', k: 'Platform', d: 'All-in-one operating system for COD e-commerce teams: orders, shipping, inventory, finance and WhatsApp automation.', u: 'https://www.ecomos.ma' },
+    { n: 'Onyx NFC', k: 'Product', d: 'My own product. A premium NFC business card that shares a full digital identity with one tap.', u: 'https://onyx-vy3v.vercel.app' },
+    { n: 'Urbex B', k: 'Platform', d: "Construction-management platform for Morocco's building sector, with real-time site tracking, matching and admin.", u: 'https://urbex-b-construction-clarity.vercel.app/' },
+    { n: 'ElGrandeToto', k: 'Music', d: "Official portfolio for one of Morocco's biggest rap exports: career milestones, discography and world-tour info.", u: 'https://elgrandetoto-five.vercel.app/' },
+    { n: 'Dizzy Dros', k: 'Music', d: 'Portfolio for the Casablanca rap veteran: his story, discography and major brand partnerships.', u: 'https://dizzydros-orcin.vercel.app/' },
+    { n: '7ari', k: 'Music', d: 'Official site for the New School rap artist, with bio, a full discography timeline and international collaborations.', u: 'https://7ari.vercel.app/' },
+    { n: 'Niigu Productions', k: 'Creative', d: 'Portfolio for a Moroccan music-video director: showcase reel, services and artist collaborations.', u: 'https://niigu-official.vercel.app/' },
+    { n: 'Zaki Trader', k: 'Brand', d: 'Noir terminal-style site for a trading persona. Dark, minimal and built around one distinct identity.', u: 'https://zakii-tredarr.vercel.app/' },
+    { n: 'RWINA Auto', k: 'Automotive', d: 'Global car export brand shipping direct from Guangzhou: sourcing, pricing and worldwide delivery.', u: 'https://rwina333-auto.vercel.app/' },
+    { n: 'Drive in Marrakech', k: 'Automotive', d: 'Premium car rental with free delivery to the airport, riad or hotel. Inspected, certified fleet.', u: 'https://souikech-rent-carr.vercel.app/' },
+    { n: 'Karzazi Car', k: 'Automotive', d: 'Premium fleet of Audi, Porsche and Mercedes for weddings and VIP events in Meknès.', u: 'https://karzazii-car.vercel.app/' },
+    { n: 'House of Laraki', k: 'Automotive', d: '24/7 car rental in central Casablanca, from economy hatchbacks to comfort SUVs.', u: 'https://house-of-laraki.vercel.app/' },
+    { n: 'Jardin Ben Youssef', k: 'Hospitality', d: 'Café-restaurant in the Marrakech medina: shaded courtyard, menu and gallery for a hidden-garden spot.', u: 'https://jardinbenyoussef.com/' },
+    { n: 'NM Signature', k: 'Lifestyle', d: 'Luxury caftan rental house in Marrakech, with an exclusive lookbook and a fitting-reservation flow.', u: 'https://nm-signature-lookbook.vercel.app/' },
+    { n: 'DeLuxe Jewellery', k: 'E-commerce', d: 'Storefront for waterproof, gold-plated stainless-steel jewellery, with delivery across Morocco.', u: 'https://jewelerydelux.vercel.app/' }
+  ];
+  var n = P.length, step = (Math.PI * 2) / n;
+  var wrap = document.getElementById('ringwrap'), ring = document.getElementById('ring');
+  var cards = [], rot = 0, goal = 0, vel = 0, cur = -1, R = 500, dragging = false, dragged = false, startX = 0, lastX = 0;
+  var lastTouch = 0, inView = true, hovering = false;
+
+  P.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'card';
+    b.style.setProperty('--cx', (15 + ((i * 37) % 70)) + '%');
+    b.style.setProperty('--cy', (12 + ((i * 53) % 76)) + '%');
+    var k = document.createElement('span'); k.className = 'k'; k.textContent = p.k;
+    var nm = document.createElement('span'); nm.className = 'n'; nm.textContent = p.n;
+    b.appendChild(k); b.appendChild(nm);
+    b.setAttribute('aria-label', p.n + ', ' + p.k);
+    b.tabIndex = -1;
+    b.addEventListener('click', function () {
+      if (dragged) return;
+      lastTouch = Date.now();
+      var c = ((Math.round(rot / step) % n) + n) % n;
+      var d = (((i - c) % n) + n) % n; if (d > n / 2) d -= n;
+      goal = Math.round(rot / step) * step + d * step; vel = 0;
+    });
+    ring.appendChild(b); cards.push(b);
+  });
+
+  function layout() {
+    var vw = wrap.clientWidth;
+    var cw = Math.round(Math.min(230, Math.max(150, vw * 0.5)));
+    var ch = Math.round(cw * 1.32);
+    wrap.style.setProperty('--cw', cw + 'px'); wrap.style.setProperty('--ch', ch + 'px');
+    R = Math.round(cw / 2 / Math.tan(Math.PI / n) * 1.12);
+    draw();
+  }
+  function setCur(i) {
+    if (i === cur) return;
+    cur = i;
+    var p = P[i];
+    document.getElementById('rk').textContent = p.k;
+    document.getElementById('rc').textContent = String(i + 1).padStart(2, '0') + ' / ' + n;
+    document.getElementById('rn').textContent = p.n;
+    document.getElementById('rd').textContent = p.d;
+    document.getElementById('ru').href = p.u;
+    cards.forEach(function (c, j) { c.classList.toggle('is-front', j === i); });
+  }
+  function draw() {
+    for (var i = 0; i < n; i++) {
+      var a = i * step - rot, s = Math.sin(a), c = Math.cos(a);
+      var el = cards[i];
+      el.style.transform = 'translate3d(' + (s * R).toFixed(1) + 'px,0,' + (c * R - R).toFixed(1) + 'px) rotateY(' + a.toFixed(4) + 'rad)';
+      el.style.opacity = c > 0 ? (0.3 + 0.7 * c * c).toFixed(3) : 0;
+      el.style.pointerEvents = c > 0.2 ? 'auto' : 'none';
+    }
+    setCur(((Math.round(rot / step) % n) + n) % n);
+  }
+  function tick() {
+    if (inView) {
+      if (!dragging) {
+        if (Math.abs(vel) > 0.0008) { rot += vel; vel *= 0.93; goal = Math.round(rot / step) * step; }
+        else { vel = 0; rot += (goal - rot) * 0.1; }
+      }
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+  function nudge(dir) {
+    lastTouch = Date.now(); vel = 0;
+    goal = Math.round(goal / step) * step + dir * step;
+  }
+
+  wrap.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    dragging = true; dragged = false; startX = lastX = e.clientX; vel = 0; lastTouch = Date.now();
+  });
+  wrap.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    if (!dragged && Math.abs(e.clientX - startX) > 6) {
+      dragged = true; wrap.classList.add('dragging');
+      try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (!dragged) return;
+    var dx = e.clientX - lastX; lastX = e.clientX;
+    rot -= dx / R; vel = vel * 0.5 + (-dx / R) * 0.5; lastTouch = Date.now();
+  });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false; wrap.classList.remove('dragging');
+    goal = Math.round(rot / step) * step;
+    setTimeout(function () { dragged = false; }, 0);
+  }
+  wrap.addEventListener('pointerup', endDrag);
+  wrap.addEventListener('pointercancel', endDrag);
+  wrap.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); nudge(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(-1); }
+  });
+  wrap.addEventListener('mouseenter', function () { hovering = true; });
+  wrap.addEventListener('mouseleave', function () { hovering = false; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }).observe(wrap);
+  window.addEventListener('resize', layout);
+
+  if (!reduce) {
+    setInterval(function () {
+      if (!inView || document.hidden || dragging || hovering) return;
+      if (Date.now() - lastTouch < 7000) return;
+      goal = Math.round(goal / step) * step + step;
+    }, 4200);
+  }
+  layout();
+  requestAnimationFrame(tick);
+
+  /* copy buttons */
+  var note = document.getElementById('copied');
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var txt = btn.getAttribute('data-copy');
+      function done(ok) { note.textContent = ok ? 'Copied ' + txt : 'Select the text above and copy it.'; }
+      try {
+        navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
+      } catch (err) { done(false); }
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  var el = document.getElementById('intro'), ring = document.getElementById('iring');
+  if (!el || !ring) return;
+  function finish() { el.remove(); ring.remove(); document.documentElement.style.overflow = ''; }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+  var path = document.getElementById('introSpiral'), svg = el.querySelector('.isvg'), cnt = document.getElementById('icount'), top = el.querySelector('.itop');
+  var d = '', turns = 5, max = turns * 2 * Math.PI;
+  for (var t = 0.1; t <= max; t += 0.08) {
+    var r = 0.4 + (t / max) * 11;
+    d += (d ? 'L' : 'M') + (12 + Math.cos(t) * r).toFixed(2) + ' ' + (12 + Math.sin(t) * r).toFixed(2);
+  }
+  path.setAttribute('d', d);
+  var L = path.getTotalLength();
+  path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
+  document.documentElement.style.overflow = 'hidden';
+  var T1 = 1600, T2 = 1000, t0 = performance.now(), maxR = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 30;
+  function frame(now) {
+    var t = now - t0;
+    if (t < T1) {
+      var p = 1 - Math.pow(1 - t / T1, 3);
+      path.style.strokeDashoffset = L * (1 - p);
+      svg.style.transform = 'rotate(' + (p * 480) + 'deg)';
+      cnt.textContent = String(Math.round(p * 100)).padStart(3, '0');
+    } else {
+      var q = Math.min((t - T1) / T2, 1), rad = Math.pow(q, 2.2) * maxR;
+      cnt.textContent = '100';
+      path.style.strokeDashoffset = 0;
+      el.style.setProperty('--r', rad + 'px');
+      ring.style.width = ring.style.height = (2 * rad) + 'px';
+      ring.style.opacity = 1 - Math.pow(q, 3);
+      svg.style.opacity = 1 - Math.min(q * 2.5, 1);
+      svg.style.transform = 'rotate(' + (480 + q * 360) + 'deg) scale(' + (1 + q * 0.6) + ')';
+      cnt.style.opacity = top.style.opacity = 1 - Math.min(q * 3, 1);
+      if (q >= 1) { finish(); return; }
+    }
+    requestAnimationFrame(frame);
+  }
+  function skip() { if (performance.now() - t0 < T1) t0 = performance.now() - T1; }
+  el.addEventListener('click', skip);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Enter') skip(); });
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
